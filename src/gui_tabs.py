@@ -634,6 +634,18 @@ class TabSetupMixin:
         )
         self.use_python_backend_checkbox.toggled.connect(self.save_combo_setting)
         engine_layout.addWidget(self.use_python_backend_checkbox)
+
+        self.max_segment_spin = QSpinBox()
+        self.max_segment_spin.setRange(0, 120)
+        self.max_segment_spin.setValue(15)
+        self.max_segment_spin.setSuffix(" 秒")
+        self.max_segment_spin.setToolTip("字幕每段最大时长（秒）。设为 0 则使用 faster-whisper 默认分段。\n超过此时长会在句号处切分，保证每段为完整句子。")
+        self.max_segment_spin.setObjectName("max_segment_spin")
+        self.max_segment_spin.valueChanged.connect(self.save_combo_setting)
+        max_seg_row = QFormLayout()
+        max_seg_row.setContentsMargins(0, 4, 0, 0)
+        max_seg_row.addRow("最大段长：", self.max_segment_spin)
+        engine_layout.addLayout(max_seg_row)
         layout.addWidget(engine_group)
 
         diarize_group = QGroupBox("说话人分离")

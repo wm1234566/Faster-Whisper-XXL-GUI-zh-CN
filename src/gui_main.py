@@ -3740,6 +3740,7 @@ class WhisperGUI(QMainWindow, TabSetupMixin, InfoDialogsMixin):
             "vad_threshold": self.vad_threshold.value() if self.vad_filter.isChecked() else None,
             "output_dir": output_dir,
             "output_formats": selected_formats,
+            "max_segment_duration": getattr(self, "max_segment_spin", None) and self.max_segment_spin.value() or 15,
         }
         if diarize_enabled and diarize_backend:
             options["diarize"] = diarize_backend

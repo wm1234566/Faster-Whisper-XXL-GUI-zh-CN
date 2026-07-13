@@ -284,37 +284,42 @@ class PythonTranscriber:
                 if not words:
                     split_segments.append(seg)
                     continue
+                remaining = list(words)
                 chunk_start = seg["start"]
                 chunk_text = []
                 last_punct_idx = -1
-                for i, w in enumerate(words):
-                    chunk_text.append(w["word"])
-                    if any(w["word"].endswith(p) for p in end_punct):
-                        last_punct_idx = i
-                    current_dur = w["end"] - chunk_start
-                    if current_dur > max_segment_duration and last_punct_idx >= 0:
-                        split_end = words[last_punct_idx]["end"]
-                        split_text = " ".join(w["word"] for w in words[:last_punct_idx + 1]).strip()
-                        if split_text:
+                while remaining:
+                    chunk_start = remaining[0]["start"]
+                    chunk_text = []
+                    last_punct_idx = -1
+                    for i, w in enumerate(remaining):
+                        chunk_text.append(w["word"])
+                        if any(w["word"].endswith(p) for p in end_punct):
+                            last_punct_idx = i
+                        current_dur = w["end"] - chunk_start
+                        if current_dur > max_segment_duration and last_punct_idx >= 0:
+                            split_end = remaining[last_punct_idx]["end"]
+                            split_text = " ".join(w["word"] for w in remaining[:last_punct_idx + 1]).strip()
+                            if split_text:
+                                split_segments.append({
+                                    "start": chunk_start,
+                                    "end": split_end,
+                                    "text": split_text,
+                                    "speaker": None,
+                                    "words": None,
+                                })
+                            remaining = remaining[last_punct_idx + 1:]
+                            break
+                    else:
+                        if chunk_text:
                             split_segments.append({
                                 "start": chunk_start,
-                                "end": split_end,
-                                "text": split_text,
+                                "end": remaining[-1]["end"],
+                                "text": " ".join(chunk_text).strip(),
                                 "speaker": None,
                                 "words": None,
                             })
-                        words = words[last_punct_idx + 1:]
-                        chunk_start = split_end
-                        chunk_text = []
-                        last_punct_idx = -1
-                if chunk_text:
-                    split_segments.append({
-                        "start": chunk_start,
-                        "end": words[-1]["end"],
-                        "text": " ".join(chunk_text).strip(),
-                        "speaker": None,
-                        "words": None,
-                    })
+                        remaining = []
             result_segments = split_segments
 
         elapsed = time.time() - audio_start
