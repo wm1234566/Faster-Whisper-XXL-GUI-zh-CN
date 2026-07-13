@@ -1,0 +1,14 @@
+bin/_models/
+bin/_xxl_data/
+bin/_xxl_data_torch_backup/
+output/
+logs/
+*.whl
+.kilo/
+__pycache__/
+*.pyc
+.env
+bin/faster-whisper-xxl.exe
+bin/7zr.exe
+bin/ffmpeg.exe
+bin/One Click Transcribe.bat
