@@ -29,7 +29,7 @@ Faster Whisper XXL GUI 是一个桌面图形界面程序，用于 **Faster Whisp
 
 ### 下载预编译版本（推荐）
 
-从 [Releases](https://github.com/wm1234566/Faster-Whisper-XXL-GUI-zh-CN/releases) 下载最新 `.exe` 文件，直接运行即可。
+从 [Releases](https://github.com/wm1234566/Faster-Whisper-XXL-GUI-zh-CN/releases) 下载最新 `.exe` 文件，直接运行即可。❌还没打包，有需要我可以打个包
 
 ### 从源代码运行
 
