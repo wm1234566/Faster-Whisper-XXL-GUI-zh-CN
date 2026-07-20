@@ -1,0 +1,1 @@
+{"filePath": "D:\\Faster-Whisper-XXL-GUI\\Faster-Whisper-XXL-GUI\\src\\find_bad.py", "content": "with open('src/gui_main.py', 'r', encoding='utf-8') as f:\n    content = f.read()\nidx = content.find('max_segment_duration')\nif idx >= 0:\n    print(repr(content[idx-5:idx+250]))"}

@@ -1,0 +1,1 @@
+{"filePath": "D:\\Faster-Whisper-XXL-GUI\\Faster-Whisper-XXL-GUI\\src\\fix_quotes.py", "content": "with open('src/gui_main.py', 'r', encoding='utf-8') as f:\n    content = f.read()\nidx = content.find('max_segment_duration')\nprint(repr(content[idx-2:idx+250]))"}

@@ -2294,6 +2294,8 @@ class WhisperGUI(QMainWindow, TabSetupMixin, InfoDialogsMixin):
         self.diarize_num_speakers.valueChanged.connect(self.save_spinbox_setting)
         self.diarize_min_speakers.valueChanged.connect(self.save_spinbox_setting)
         self.diarize_max_speakers.valueChanged.connect(self.save_spinbox_setting)
+        if getattr(self, "max_segment_spin", None):
+            self.max_segment_spin.valueChanged.connect(self.save_spinbox_setting)
         self.output_dir.textChanged.connect(self.save_text_setting)
         if getattr(self, "output_dir_source_checkbox", None):
             self.output_dir_source_checkbox.toggled.connect(self.update_output_dir_mode)
@@ -2333,6 +2335,8 @@ class WhisperGUI(QMainWindow, TabSetupMixin, InfoDialogsMixin):
         self.settings["diarize_num_speakers"] = self.diarize_num_speakers.value()
         self.settings["diarize_min_speakers"] = self.diarize_min_speakers.value()
         self.settings["diarize_max_speakers"] = self.diarize_max_speakers.value()
+        if getattr(self, "max_segment_spin", None):
+            self.settings["max_segment_duration"] = self.max_segment_spin.value()
         self.save_settings_to_file()
 
     def save_text_setting(self):
@@ -5090,6 +5094,8 @@ class WhisperGUI(QMainWindow, TabSetupMixin, InfoDialogsMixin):
         self.diarize_num_speakers.setValue(self.settings.get("diarize_num_speakers", 0))
         self.diarize_min_speakers.setValue(self.settings.get("diarize_min_speakers", 0))
         self.diarize_max_speakers.setValue(self.settings.get("diarize_max_speakers", 0))
+        if getattr(self, "max_segment_spin", None):
+            self.max_segment_spin.setValue(self.settings.get("max_segment_duration", 8))
 
         all_checkboxes = {cb.objectName(): cb for cb in self.findChildren(QCheckBox) if cb.objectName()}
         checkbox_settings = self.settings.get("checkboxes", {})

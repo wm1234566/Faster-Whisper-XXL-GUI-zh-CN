@@ -637,7 +637,7 @@ class TabSetupMixin:
 
         self.max_segment_spin = QSpinBox()
         self.max_segment_spin.setRange(0, 120)
-        self.max_segment_spin.setValue(15)
+        self.max_segment_spin.setValue(8)
         self.max_segment_spin.setSuffix(" 秒")
         self.max_segment_spin.setToolTip("字幕每段最大时长（秒）。设为 0 则使用 faster-whisper 默认分段。\n超过此时长会在句号处切分，保证每段为完整句子。")
         self.max_segment_spin.setObjectName("max_segment_spin")

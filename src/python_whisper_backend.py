@@ -203,7 +203,8 @@ class PythonTranscriber:
                    vad_method=None, vad_device=None, vad_threshold=0.4,
                    diarize=None, diarize_device=None,
                    min_speakers=1, max_speakers=2,
-                   max_segment_duration=15,
+                   max_segment_duration=8,
+                   word_timestamps=True,
                    output_dir=None, output_formats=None):
         if not FASTER_WHISPER_AVAILABLE:
             raise RuntimeError("faster-whisper not installed")
@@ -240,7 +241,7 @@ class PythonTranscriber:
             beam_size=beam_size,
             best_of=best_of,
             temperature=temperature,
-            word_timestamps=True,
+            word_timestamps=True if diarize else word_timestamps,
             vad_filter=(vad_method == "pyannote_v3"),
             vad_parameters=dict(
                 threshold=vad_threshold,
@@ -322,6 +323,19 @@ class PythonTranscriber:
                         remaining = []
             result_segments = split_segments
 
+        if max_segment_duration > 0 and len(result_segments) > 1:
+            merged = [result_segments[0]]
+            for seg in result_segments[1:]:
+                text_len = len(seg["text"])
+                word_count = seg["text"].count(" ") + 1
+                if text_len < 15 and word_count <= 4:
+                    prev = merged[-1]
+                    prev["text"] += " " + seg["text"]
+                    prev["end"] = seg["end"]
+                else:
+                    merged.append(seg)
+            result_segments = merged
+
         elapsed = time.time() - audio_start
         duration_str = f"{info.duration:.2f}s" if info and info.duration else "?"
         speed_str = f"{info.duration / elapsed:.2f}x" if info and info.duration and elapsed > 0 else "?"
@@ -343,7 +357,22 @@ class PythonTranscriber:
 
             import soundfile as sf
             import numpy as np
-            waveform, sr = sf.read(audio_path, dtype="float32")
+            import subprocess as sp
+            try:
+                waveform, sr = sf.read(audio_path, dtype="float32")
+            except Exception:
+                self._log("soundfile cannot read source, decoding via ffmpeg...")
+                ffmpeg = os.path.join(_bin_dir, "ffmpeg.exe")
+                if not os.path.isfile(ffmpeg):
+                    ffmpeg = "ffmpeg"
+                temp_wav = audio_path + "_diar_temp.wav"
+                sp.run([ffmpeg, "-y", "-i", audio_path, "-ar", "16000", "-ac", "1", "-f", "wav", temp_wav],
+                       capture_output=True, text=True)
+                waveform, sr = sf.read(temp_wav, dtype="float32")
+                try:
+                    os.remove(temp_wav)
+                except Exception:
+                    pass
             if waveform.ndim == 1:
                 waveform = waveform[np.newaxis, :]
             else:

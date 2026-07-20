@@ -1552,7 +1552,8 @@ class PythonTranscriptionWorker(QThread):
                 diarize_device=self.options.get("diarize_device"),
                 min_speakers=self.options.get("min_speakers", 1),
                 max_speakers=self.options.get("max_speakers", 2),
-                max_segment_duration=self.options.get("max_segment_duration", 15),
+                max_segment_duration=self.options.get("max_segment_duration", 8),
+                word_timestamps=self.options.get("word_timestamps", True),
                 output_dir=self.options.get("output_dir"),
                 output_formats=self.options.get("output_formats"),
             )
